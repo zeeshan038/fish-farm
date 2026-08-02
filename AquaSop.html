@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RAS OPS — Task Log</title>
+    
+    <!-- App Icons for Desktop & Mobile -->
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%231a2028' rx='40'/><circle cx='90' cy='90' r='50' fill='%234fd1c5'/><circle cx='90' cy='90' r='35' fill='%231a2028'/><circle cx='90' cy='90' r='20' fill='%234fd1c5'/><text x='90' y='145' font-family='Arial' font-size='28' font-weight='bold' fill='%234fd1c5' text-anchor='middle'>RAS</text></svg>">
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231a2028' rx='8'/><circle cx='16' cy='16' r='9' fill='%234fd1c5'/><circle cx='16' cy='16' r='6' fill='%231a2028'/><circle cx='16' cy='16' r='3' fill='%234fd1c5'/></svg>">
+    <link rel="icon" type="image/png" sizes="16x16" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231a2028' rx='4'/><circle cx='8' cy='8' r='4.5' fill='%234fd1c5'/><circle cx='8' cy='8' r='3' fill='%231a2028'/><circle cx='8' cy='8' r='1.5' fill='%234fd1c5'/></svg>">
+    <link rel="manifest" href="data:application/json,{%22name%22:%22RAS%20OPS%20Task%20Log%22,%22short_name%22:%22RAS%20OPS%22,%22description%22:%22RAS%20Operations%20Task%20Management%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%231a2028%22,%22theme_color%22:%22%234fd1c5%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%231a2028' rx='42'/><circle cx='96' cy='96' r='54' fill='%234fd1c5'/><circle cx='96' cy='96' r='38' fill='%231a2028'/><circle cx='96' cy='96' r='22' fill='%234fd1c5'/><text x='96' y='152' font-family='Arial' font-size='30' font-weight='bold' fill='%234fd1c5' text-anchor='middle'>RAS</text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RAS OPS">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="RAS OPS">
+    <meta name="theme-color" content="#1a2028">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; }
+        body {
+            background: #12161a;
+            color: #e7edf2;
+            font-family: 'Inter', sans-serif;
+            padding: 20px 16px 60px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+        .app { max-width: 1200px; width: 100%; }
+        .ticker {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #1a2028;
+            border: 1px solid #2b3542;
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+        .ticker-left { display: flex; align-items: center; gap: 12px; }
+        .dot {
+            width: 10px; height: 10px;
+            background: #4fd1c5;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #4fd1c5;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 0.02em;
+        }
+        .brand span {
+            font-weight: 500;
+            font-size: 13px;
+            color: #8996a3;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .ticker-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .langbar {
+            display: flex;
+            background: #212a34;
+            border: 1px solid #2b3542;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 4px;
+        }
+        .langbtn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #8996a3;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .langbtn.active { background: #4fd1c5; color: #0e1418; }
+        .clock {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            text-align: right;
+            color: #8996a3;
+        }
+        .clock b { color: #e7edf2; font-size: 15px; display: block; }
+        .grid {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+        .rail {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        @media (max-width: 780px) { .rail { flex-direction: row; overflow-x: auto; } }
+        .gauge-card {
+            background: #1a2028;
+            border: 1px solid #2b3542;
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            min-width: 120px;
+        }
+        .gauge-card .lbl {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #8996a3;
+            margin-bottom: 6px;
+        }
+        .gauge-pct {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 22px;
+        }
+        .gauge-sub {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            color: #57626e;
+            margin-top: 2px;
+        }
+        .periodic-log {
+            background: #1a2028;
+            border: 1px solid #2b3542;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .periodic-log .lbl {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #8996a3;
+            margin-bottom: 6px;
+        }
+        .periodic-log .row {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            padding: 5px 0;
+            border-top: 1px solid #2b3542;
+            color: #8996a3;
+        }
+        .periodic-log .row:first-child { border-top: none; }
+        .periodic-log .row b { color: #e7edf2; font-weight: 500; }
+        .flag-red { color: #e5534b; }
+        .flag-amber { color: #e8a33d; }
+        .print-header { display: none; }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .tab {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #2b3542;
+            background: #1a2028;
+            color: #8996a3;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+        .tab:hover { color: #e7edf2; border-color: #57626e; }
+        .tab.active { background: #4fd1c5; color: #0e1418; border-color: #4fd1c5; }
+        .tabactions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+        .printbtn, .emailbtn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #2b3542;
+            background: #1a2028;
+            color: #8996a3;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+        .printbtn:hover, .emailbtn:hover { color: #e7edf2; border-color: #4fd1c5; }
+        .printbtn svg, .emailbtn svg { width: 16px; height: 16px; }
+        .zone {
+            background: #1a2028;
+            border: 1px solid #2b3542;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .zone-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: #212a34;
+            border-bottom: 1px solid #2b3542;
+        }
+        .zone-head h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            margin: 0;
+        }
+        .zone-head .count {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: #8996a3;
+        }
+        .items { padding: 4px 8px; }
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            cursor: default;
+            border-radius: 6px;
+            transition: 0.1s;
+            flex-wrap: wrap;
+        }
+        .item:hover { background: rgba(255,255,255,0.02); }
+        .item:last-child { border-bottom: none; }
+        .checkbox {
+            width: 20px; height: 20px; min-width: 20px;
+            border-radius: 5px;
+            border: 1.5px solid #57626e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .item.done .checkbox { background: #5cba7d; border-color: #5cba7d; }
+        .checkbox svg { width: 12px; height: 12px; opacity: 0; transition: 0.1s; }
+        .item.done .checkbox svg { opacity: 1; }
+        .item-text { font-size: 13.5px; flex: 1; min-width: 120px; }
+        .item.done .item-text { color: #57626e; text-decoration: line-through; }
+        .time-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 600;
+            background: #e8a33d;
+            color: #0e1418;
+            border-radius: 5px;
+            padding: 2px 8px;
+            white-space: nowrap;
+        }
+        .item.done .time-badge { opacity: 0.5; }
+        .item-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            color: #8996a3;
+            flex-wrap: wrap;
+        }
+        .item-meta .worker-tag {
+            background: #212a34;
+            padding: 2px 10px;
+            border-radius: 4px;
+            border: 1px solid #2b3542;
+            color: #4fd1c5;
+        }
+        .item-meta .date-tag { color: #6d8fe0; }
+        .item-inputs {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .item-inputs input {
+            background: #12161a;
+            border: 1px solid #2b3542;
+            color: #e7edf2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            width: 120px;
+        }
+        .item-inputs input:focus {
+            outline: none;
+            border-color: #4fd1c5;
+        }
+        .item-inputs input::placeholder { color: #57626e; }
+        .item-inputs .save-meta-btn {
+            background: #212a34;
+            border: 1px solid #2b3542;
+            color: #8996a3;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+        .item-inputs .save-meta-btn:hover { border-color: #4fd1c5; color: #e7edf2; }
+
+        .p-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            flex-wrap: wrap;
+        }
+        .p-item:last-child { border-bottom: none; }
+        .p-main { flex: 1; min-width: 180px; }
+        .p-title { font-size: 13.5px; }
+        .p-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            color: #57626e;
+            margin-top: 3px;
+        }
+        .p-status {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            padding: 3px 10px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+        .status-ok { background: rgba(92,186,125,0.12); color: #5cba7d; }
+        .status-due { background: rgba(232,163,61,0.14); color: #e8a33d; }
+        .status-overdue { background: rgba(229,83,75,0.14); color: #e5534b; }
+        .status-track { background: rgba(109,143,224,0.14); color: #6d8fe0; }
+        .p-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: #212a34;
+            border: 1px solid #2b3542;
+            color: #8996a3;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .p-btn:hover { color: #e7edf2; border-color: #8996a3; }
+        .footnote {
+            text-align: center;
+            color: #57626e;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            margin-top: 24px;
+        }
+        .loading { color: #57626e; padding: 20px; text-align: center; font-family: 'IBM Plex Mono', monospace; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #212a34;
+            border: 1px solid #4fd1c5;
+            color: #e7edf2;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            max-width: 90%;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { border-color: #e5534b; }
+
+        .disease-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 12px;
+        }
+        @media (max-width: 780px) { .disease-grid { grid-template-columns: 1fr; } }
+        .disease-card {
+            background: #1a2028;
+            border: 1px solid #2b3542;
+            border-radius: 10px;
+            padding: 16px;
+            transition: 0.2s;
+        }
+        .disease-card:hover { border-color: #4fd1c5; box-shadow: 0 0 20px rgba(79,209,197,0.05); }
+        .disease-card h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            color: #e8a33d;
+            margin-bottom: 8px;
+        }
+        .disease-card .severity {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .severity-high { background: rgba(229,83,75,0.2); color: #e5534b; }
+        .severity-medium { background: rgba(232,163,61,0.2); color: #e8a33d; }
+        .severity-low { background: rgba(92,186,125,0.2); color: #5cba7d; }
+        .disease-card .symptom {
+            font-size: 12.5px;
+            color: #8996a3;
+            margin: 6px 0;
+            padding-left: 12px;
+            border-left: 2px solid #2b3542;
+        }
+        .disease-card .treatment {
+            font-size: 12.5px;
+            color: #6d8fe0;
+            margin: 6px 0;
+            padding-left: 12px;
+            border-left: 2px solid #4fd1c5;
+        }
+        .disease-card .prevention {
+            font-size: 12px;
+            color: #5cba7d;
+            margin: 6px 0;
+            padding-left: 12px;
+            border-left: 2px solid #5cba7d;
+        }
+        .disease-card .badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #212a34;
+            color: #8996a3;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .disease-card .badge.bacterial { background: rgba(229,83,75,0.15); color: #e5534b; }
+        .disease-card .badge.viral { background: rgba(109,143,224,0.15); color: #6d8fe0; }
+        .disease-card .badge.parasitic { background: rgba(232,163,61,0.15); color: #e8a33d; }
+        .disease-card .badge.fungal { background: rgba(92,186,125,0.15); color: #5cba7d; }
+        .disease-card .badge.environmental { background: rgba(79,209,197,0.15); color: #4fd1c5; }
+
+        .feed-calculator { padding: 16px; }
+        .feed-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        .feed-table th {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8996a3;
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 2px solid #2b3542;
+            background: #212a34;
+        }
+        .feed-table td {
+            padding: 8px;
+            border-bottom: 1px solid #2b3542;
+            font-size: 13px;
+        }
+        .feed-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .feed-table input, .feed-table select {
+            background: #12161a;
+            border: 1px solid #2b3542;
+            color: #e7edf2;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            width: 100%;
+            transition: 0.15s;
+        }
+        .feed-table input:focus, .feed-table select:focus {
+            outline: none;
+            border-color: #4fd1c5;
+            box-shadow: 0 0 0 2px rgba(79,209,197,0.1);
+        }
+        .feed-table input[type="number"] { width: 90px; }
+        .feed-table .fish-species-input { min-width: 140px; }
+        .feed-total-row { background: #212a34; font-weight: 600; }
+        .feed-total-row td { padding: 12px 8px; border-top: 2px solid #4fd1c5; }
+        .feed-total-row .total-label { font-family: 'Space Grotesk', sans-serif; color: #4fd1c5; }
+        .feed-total-row .total-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 18px;
+            color: #4fd1c5;
+        }
+        .feed-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .feed-btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #2b3542;
+            background: #1a2028;
+            color: #e7edf2;
+            cursor: pointer;
+            transition: 0.15s;
+            touch-action: manipulation;
+        }
+        .feed-btn:hover { border-color: #4fd1c5; background: #212a34; }
+        .feed-btn.primary { background: #4fd1c5; color: #0e1418; border-color: #4fd1c5; }
+        .feed-btn.primary:hover { background: #3abfaf; border-color: #3abfaf; }
+        .feed-btn.danger { border-color: #e5534b; color: #e5534b; }
+        .feed-btn.danger:hover { background: rgba(229,83,75,0.1); }
+        .feed-btn.success { border-color: #5cba7d; color: #5cba7d; }
+        .feed-btn.success:hover { background: rgba(92,186,125,0.1); }
+        .feed-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+            padding: 16px;
+            background: #212a34;
+            border-radius: 10px;
+            border: 1px solid #2b3542;
+        }
+        .feed-summary-item { text-align: center; }
+        .feed-summary-item .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8996a3;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .feed-summary-item .value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            color: #4fd1c5;
+            margin-top: 4px;
+        }
+        .feed-summary-item .value.total-fish { color: #e8a33d; }
+        .feed-summary-item .value.total-biomass { color: #6d8fe0; }
+        .feed-summary-item .value.total-feed { color: #5cba7d; }
+
+        body[dir="rtl"] .brand span { margin-left: 0; margin-right: 8px; }
+        body[dir="rtl"] .clock { text-align: left; }
+        
+        /* Install prompt for PWA */
+        .install-prompt {
+            display: none;
+            background: #212a34;
+            border: 1px solid #4fd1c5;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .install-prompt.show { display: flex; }
+        .install-prompt .install-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: #e7edf2;
+        }
+        .install-prompt .install-text strong { color: #4fd1c5; }
+        .install-prompt .install-btn {
+            background: #4fd1c5;
+            color: #0e1418;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .install-prompt .install-btn:hover { background: #3abfaf; }
+        .install-prompt .close-install {
+            background: transparent;
+            border: none;
+            color: #8996a3;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 4px;
+            touch-action: manipulation;
+        }
+
+        @media print {
+            body { background: #fff; color: #111; padding: 0; }
+            .app { max-width: 100%; }
+            .ticker, .rail, .tabs, .footnote, .printbtn, .emailbtn, .toast, .install-prompt { display: none !important; }
+            .print-header {
+                display: block !important;
+                font-family: 'Space Grotesk', sans-serif;
+                margin-bottom: 16px;
+                border-bottom: 2px solid #111;
+                padding-bottom: 8px;
+            }
+            .print-header .ph-title { font-size: 22px; font-weight: 700; }
+            .print-header .ph-meta { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #444; margin-top: 4px; }
+            .grid { display: block; }
+            .zone { border: 1px solid #999; background: #fff; break-inside: avoid; margin-bottom: 10px; }
+            .zone-head { background: #eee; border-bottom: 1px solid #999; }
+            .zone-head h3 { color: #111; }
+            .zone-head .count { color: #333; }
+            .item { color: #111; border-bottom: 1px solid #ddd; }
+            .item-text { color: #111 !important; text-decoration: none !important; }
+            .checkbox { border: 1.5px solid #111; background: #fff !important; }
+            .checkbox svg path { stroke: #111 !important; }
+            .item.done .checkbox { background: #fff !important; }
+            .item.done .checkbox svg { opacity: 1; }
+            .time-badge { background: #eee !important; color: #111 !important; border: 1px solid #999; }
+            .item-meta { color: #333; }
+            .item-meta .worker-tag { background: #eee; border-color: #999; color: #111; }
+            .item-meta .date-tag { color: #333; }
+            .item-inputs { display: none !important; }
+            .p-item { color: #111; border-bottom: 1px solid #ddd; }
+            .p-title { color: #111; }
+            .p-meta { color: #444; }
+            .p-status, .p-btn { display: none; }
+            .disease-card { border: 1px solid #999; background: #fff; break-inside: avoid; }
+            .disease-card h4 { color: #111; }
+            .disease-card .symptom { color: #333; border-left-color: #999; }
+            .disease-card .treatment { color: #333; border-left-color: #999; }
+            .disease-card .prevention { color: #333; border-left-color: #999; }
+            .feed-table th { background: #eee; color: #111; border-bottom: 2px solid #999; }
+            .feed-table td { border-bottom: 1px solid #ddd; color: #111; }
+            .feed-table input, .feed-table select { border: 1px solid #999; color: #111; background: #fff; }
+            .feed-total-row { background: #eee; }
+            .feed-total-row td { border-top: 2px solid #111; }
+            .feed-total-row .total-label { color: #111; }
+            .feed-total-row .total-value { color: #111; }
+            .feed-summary { border: 1px solid #999; background: #eee; }
+            .feed-summary-item .value { color: #111; }
+            .feed-summary-item .value.total-fish { color: #111; }
+            .feed-summary-item .value.total-biomass { color: #111; }
+            .feed-summary-item .value.total-feed { color: #111; }
+            .feed-actions { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+
+        <!-- Install Prompt for PWA -->
+        <div class="install-prompt" id="installPrompt">
+            <span class="install-text">📱 <strong>Install RAS OPS</strong> — Add to your home screen for quick access</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button class="install-btn" id="installBtn">📲 Install App</button>
+                <button class="close-install" id="closeInstall">✕</button>
+            </div>
+        </div>
+
+        <div class="ticker">
+            <div class="ticker-left">
+                <div class="dot"></div>
+                <div class="brand">RAS OPS <span id="brandSub">Task Log</span></div>
+            </div>
+            <div class="ticker-right">
+                <div class="langbar">
+                    <button class="langbtn active" data-lang="en">EN</button>
+                    <button class="langbtn" data-lang="fr">FR</button>
+                    <button class="langbtn" data-lang="ar">AR</button>
+                    <button class="langbtn" data-lang="ru">RU</button>
+                </div>
+                <div class="clock"><b id="clockTime">--:--</b><span id="clockDate">--</span></div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="rail" id="rail">
+                <div class="loading">…</div>
+            </div>
+            <div class="main">
+                <div class="print-header" id="printHeader">
+                    <div class="ph-title" id="printTitle">RAS OPS — Task Log</div>
+                    <div class="ph-meta" id="printMeta"></div>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" data-tab="daily">Daily</button>
+                    <button class="tab" data-tab="weekly">Weekly</button>
+                    <button class="tab" data-tab="monthly">Monthly</button>
+                    <button class="tab" data-tab="periodic">Periodic</button>
+                    <button class="tab" data-tab="diseases">🩺 Diseases</button>
+                    <button class="tab" data-tab="feed">🍽️ Feed Calc</button>
+                    <div class="tabactions">
+                        <button class="printbtn" id="printBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            <span id="printBtnLabel">Print</span>
+                        </button>
+                        <button class="emailbtn" id="emailBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 6c0-1.1-.9-2-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6z"/><path d="M22 6l-10 7L2 6"/></svg>
+                            <span id="emailBtnLabel">Email report</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="content">
+                    <div class="loading">…</div>
+                </div>
+            </div>
+        </div>
+        <div class="footnote" id="footnote"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        /* ----- i18n strings with FRENCH added ----- */
+        const STR = {
+            taskLog: { en: "Task Log", fr: "Journal des Tâches", ar: "سجل المهام", ru: "Журнал задач" },
+            tabDaily: { en: "Daily", fr: "Quotidien", ar: "يومي", ru: "Ежедневно" },
+            tabWeekly: { en: "Weekly", fr: "Hebdomadaire", ar: "أسبوعي", ru: "Еженедельно" },
+            tabMonthly: { en: "Monthly", fr: "Mensuel", ar: "شهري", ru: "Ежемесячно" },
+            tabPeriodic: { en: "Periodic", fr: "Périodique", ar: "دوري", ru: "Периодически" },
+            tabDiseases: { en: "🩺 Diseases", fr: "🩺 Maladies", ar: "🩺 الأمراض", ru: "🩺 Болезни" },
+            tabFeed: { en: "🍽️ Feed Calc", fr: "🍽️ Calcul Aliment", ar: "🍽️ حاسبة العلف", ru: "🍽️ Калькулятор корма" },
+            logged: { en: "logged", fr: "enregistré", ar: "مسجل", ru: "выполнено" },
+            current: { en: "current", fr: "actuel", ar: "ضمن الجدول", ru: "по графику" },
+            periodicUpcoming: { en: "Periodic — upcoming", fr: "Périodique — à venir", ar: "الدوري — القادم", ru: "Периодические — предстоящие" },
+            markDone: { en: "mark done", fr: "marquer fait", ar: "تحديد كمنجز", ru: "отметить выполненным" },
+            neverLogged: { en: "never logged", fr: "jamais enregistré", ar: "لم يُسجَّل بعد", ru: "не зарегистрировано" },
+            trackHours: { en: "track lamp hours", fr: "suivi heures lampe", ar: "تتبع ساعات المصباح", ru: "отслеживать часы лампы" },
+            lastPrefix: { en: "last:", fr: "dernier:", ar: "آخر مرة:", ru: "последний раз:" },
+            everyPrefix: { en: "every", fr: "tous les", ar: "كل", ru: "каждые" },
+            daysUnit: { en: "d", fr: "j", ar: "يوم", ru: "дн." },
+            runtimeMeta: { en: "runtime-based · last replaced:", fr: "basé sur le temps · dernier remplacement:", ar: "حسب ساعات التشغيل · آخر استبدال:", ru: "по наработке · последняя замена:" },
+            dueIn: { en: "due in", fr: "dû dans", ar: "يستحق خلال", ru: "через" },
+            overdue: { en: "overdue", fr: "en retard", ar: "متأخر", ru: "просрочено на" },
+            footnote: {
+                en: "progress resets automatically each day / ISO week / month · periodic items track their own interval · diseases section for fish health · feed calculator for multiple species · assign workers and track completion dates",
+                fr: "la progression se réinitialise automatiquement chaque jour / semaine ISO / mois · les éléments périodiques suivent leur propre intervalle · section des maladies pour la santé des poissons · calculateur d'alimentation pour plusieurs espèces · assignez des travailleurs et suivez les dates d'achèvement",
+                ar: "يُعاد ضبط التقدم تلقائيًا كل يوم / أسبوع (ISO) / شهر · تُتابَع المهام الدورية وفق فترتها الخاصة · قسم الأمراض لصحة الأسماك · حاسبة العلف لأنواع متعددة · تعيين العمال وتتبع تواريخ الإنجاز",
+                ru: "прогресс сбрасывается автоматически каждый день / неделю (ISO) / месяц · периодические задачи отслеживаются по своему интервалу · раздел болезней для здоровья рыб · калькулятор корма для нескольких видов · назначение рабочих и отслеживание дат выполнения"
+            },
+            morning: { en: "morning", fr: "matin", ar: "صباحًا", ru: "утро" },
+            afternoon: { en: "afternoon", fr: "après-midi", ar: "ظهرًا", ru: "день" },
+            evening: { en: "evening", fr: "soir", ar: "مساءً", ru: "вечер" },
+            print: { en: "Print", fr: "Imprimer", ar: "طباعة", ru: "Печать" },
+            printedOn: { en: "Printed", fr: "Imprimé le", ar: "تاريخ الطباعة", ru: "Дата печати" },
+            emailReport: { en: "Email report", fr: "Rapport email", ar: "إرسال بالبريد", ru: "Отправить по эл. почте" },
+            reportFor: { en: "Report", fr: "Rapport", ar: "تقرير", ru: "Отчёт" },
+            completion: { en: "Completion", fr: "Achèvement", ar: "نسبة الإنجاز", ru: "Выполнено" },
+            emailSent: { en: "✓ Email sent successfully!", fr: "✓ E-mail envoyé avec succès !", ar: "✓ تم إرسال البريد الإلكتروني!", ru: "✓ Письмо отправлено!" },
+            emailFailed: { en: "✗ Failed to send email. Please try again.", fr: "✗ Échec de l'envoi de l'e-mail. Veuillez réessayer.", ar: "✗ فشل إرسال البريد. حاول مرة أخرى.", ru: "✗ Не удалось отправить письмо. Попробуйте снова." },
+            sendingEmail: { en: "Sending email...", fr: "Envoi de l'e-mail...", ar: "جاري إرسال البريد...", ru: "Отправка письма..." },
+            emailQueued: { en: "✓ Email report is being sent. You'll receive it shortly.", fr: "✓ Le rapport est en cours d'envoi. Vous le recevrez sous peu.", ar: "✓ يتم إرسال التقرير. ستستلمه قريبًا.", ru: "✓ Отчёт отправляется. Вы получите его в ближайшее время." },
+            diseases: { en: "Fish Diseases & Treatments", fr: "Maladies des Poissons & Traitements", ar: "أمراض الأسماك وعلاجها", ru: "Болезни рыб и лечение" },
+            symptoms: { en: "Symptoms", fr: "Symptômes", ar: "الأعراض", ru: "Симптомы" },
+            treatment: { en: "Treatment", fr: "Traitement", ar: "العلاج", ru: "Лечение" },
+            prevention: { en: "Prevention", fr: "Prévention", ar: "الوقاية", ru: "Профилактика" },
+            feedCalculator: { en: "Multi-Species Feed Calculator", fr: "Calculateur d'Alimentation Multi-Espèces", ar: "حاسبة العلف متعددة الأنواع", ru: "Калькулятор корма для нескольких видов" },
+            tank: { en: "Tank", fr: "Bassin", ar: "الحوض", ru: "Бассейн" },
+            fishSpecies: { en: "Fish Species", fr: "Espèce de Poisson", ar: "نوع الأسماك", ru: "Вид рыбы" },
+            fishCount: { en: "Fish Count", fr: "Nombre de Poissons", ar: "عدد الأسماك", ru: "Количество рыб" },
+            avgWeight: { en: "Avg Weight (g)", fr: "Poids Moyen (g)", ar: "متوسط الوزن (جم)", ru: "Средний вес (г)" },
+            feedRate: { en: "Feed Rate (%)", fr: "Taux d'Alimentation (%)", ar: "معدل العلف (%)", ru: "Норма кормления (%)" },
+            dailyFeed: { en: "Daily Feed (g)", fr: "Aliment Quotidien (g)", ar: "العلف اليومي (جم)", ru: "Суточный корм (г)" },
+            totalFish: { en: "Total Fish", fr: "Total Poissons", ar: "إجمالي الأسماك", ru: "Всего рыб" },
+            totalBiomass: { en: "Total Biomass (kg)", fr: "Biomasse Totale (kg)", ar: "إجمالي الكتلة الحيوية (كجم)", ru: "Общая биомасса (кг)" },
+            totalDailyFeed: { en: "Total Daily Feed (kg)", fr: "Aliment Quotidien Total (kg)", ar: "إجمالي العلف اليومي (كجم)", ru: "Общий суточный корм (кг)" },
+            resetTanks: { en: "Reset All Tanks", fr: "Réinitialiser Tous les Bassins", ar: "إعادة ضبط جميع الأحواض", ru: "Сбросить все бассейны" },
+            addTank: { en: "Add Tank", fr: "Ajouter un Bassin", ar: "إضافة حوض", ru: "Добавить бассейн" },
+            removeTank: { en: "Remove Tank", fr: "Supprimer le Bassin", ar: "إزالة حوض", ru: "Удалить бассейн" },
+            feedSaved: { en: "Feed data saved!", fr: "Données d'alimentation sauvegardées !", ar: "تم حفظ بيانات العلف!", ru: "Данные корма сохранены!" },
+            worker: { en: "Worker", fr: "Travailleur", ar: "العامل", ru: "Рабочий" },
+            completedOn: { en: "Completed", fr: "Terminé le", ar: "تم في", ru: "Выполнено" },
+            saveWorker: { en: "Save", fr: "Enregistrer", ar: "حفظ", ru: "Сохранить" },
+            enterWorker: { en: "Enter worker name", fr: "Entrez le nom du travailleur", ar: "أدخل اسم العامل", ru: "Введите имя рабочего" },
+            installApp: { en: "Install App", fr: "Installer l'App", ar: "تثبيت التطبيق", ru: "Установить приложение" },
+            installPrompt: {
+                en: "📱 Install RAS OPS — Add to your home screen for quick access",
+                fr: "📱 Installer RAS OPS — Ajoutez à l'écran d'accueil pour un accès rapide",
+                ar: "📱 تثبيت RAS OPS — أضفه إلى شاشتك الرئيسية للوصول السريع",
+                ru: "📱 Установить RAS OPS — Добавьте на главный экран для быстрого доступа"
+            }
+        };
+
+        const t3 = (en, fr, ar, ru) => ({ en, fr, ar, ru });
+
+        /* ----- Disease Database (with French translations) ----- */
+        const DISEASES = [{
+            id: "vhs",
+            name: t3("Viral Hemorrhagic Septicemia (VHS)", "Septicémie Hémorragique Virale (VHS)", "تسمم الدم النزفي الفيروسي (VHS)", "Вирусная геморрагическая септицемия (ВГС)"),
+            type: "viral",
+            severity: "high",
+            symptoms: t3(
+                "• Hemorrhaging in eyes, skin, and internal organs\n• Pale gills, bulging eyes (exophthalmia)\n• Erratic swimming, lethargy, anorexia\n• High mortality rates, especially in juveniles",
+                "• Hémorragies dans les yeux, la peau et les organes internes\n• Branchies pâles, yeux exorbités (exophtalmie)\n• Nage erratique, léthargie, anorexie\n• Taux de mortalité élevé, surtout chez les juvéniles",
+                "• نزيف في العينين والجلد والأعضاء الداخلية\n• خياشيم شاحبة، عيون منتفخة (جحوظ)\n• سباحة غير منتظمة، خمول، فقدان الشهية\n• معدلات نفوق عالية، خاصة في اليافعين",
+                "• Кровоизлияния в глазах, коже и внутренних органах\n• Бледные жабры, пучеглазие (экзофтальмия)\n• Нерегулярное плавание, вялость, анорексия\n• Высокая смертность, особенно у молоди"
+            ),
+            treatment: t3(
+                "• No specific antiviral treatment available\n• Supportive care: reduce stress, maintain optimal water quality\n• Isolate infected fish immediately\n• In severe outbreaks: depopulation and disinfection of system",
+                "• Aucun traitement antiviral spécifique disponible\n• Soins de soutien : réduire le stress, maintenir une qualité d'eau optimale\n• Isoler immédiatement les poissons infectés\n• En cas d'épidémie sévère : dépeuplement et désinfection du système",
+                "• لا يوجد علاج مضاد للفيروسات محدد\n• رعاية داعمة: تقليل الإجهاد، الحفاظ على جودة المياه المثلى\n• عزل الأسماك المصابة فورًا\n• في حالات التفشي الشديد: إخلاء الأحواض وتطهير النظام",
+                "• Специфического противовирусного лечения нет\n• Поддерживающая терапия: снижение стресса, поддержание оптимального качества воды\n• Немедленная изоляция зараженной рыбы\n• При сильных вспышках: депопуляция и дезинфекция системы"
+            ),
+            prevention: t3(
+                "• Strict biosecurity protocols\n• Quarantine all new fish for 30+ days\n• UV sterilization of incoming water\n• Regular health monitoring and PCR testing\n• Vaccination available in some regions",
+                "• Protocoles de biosécurité stricts\n• Mettre en quarantaine tous les nouveaux poissons pendant 30+ jours\n• Stérilisation UV de l'eau entrante\n• Surveillance sanitaire régulière et tests PCR\n• Vaccination disponible dans certaines régions",
+                "• بروتوكولات أمن حيوي صارمة\n• حجر جميع الأسماك الجديدة لمدة 30+ يومًا\n• تعقيم مياه الدخول بالأشعة فوق البنفسجية\n• مراقبة صحية منتظمة واختبار PCR\n• التطعيم متاح في بعض المناطق",
+                "• Строгие протоколы биобезопасности\n• Карантин для всей новой рыбы на 30+ дней\n• УФ-стерилизация поступающей воды\n• Регулярный мониторинг здоровья и ПЦР-тестирование\n• Вакцинация доступна в некоторых регионах"
+            )
+        }, {
+            id: "ihn",
+            name: t3("Infectious Hematopoietic Necrosis (IHN)", "Nécrose Hématopoïétique Infectieuse (IHN)", "النخر المكون للدم المعدي (IHN)", "Инфекционный гемопоэтический некроз (ИГН)"),
+            type: "viral",
+            severity: "high",
+            symptoms: t3(
+                "• Swollen abdomen, exophthalmia\n• Pale or dark body coloration\n• Hemorrhaging at base of fins\n• Spiral swimming, lethargy\n• High mortality in fry and fingerlings",
+                "• Abdomen gonflé, exophtalmie\n• Coloration pâle ou foncée du corps\n• Hémorragies à la base des nageoires\n• Nage en spirale, léthargie\n• Mortalité élevée chez les alevins",
+                "• بطن منتفخ، جحوظ العينين\n• لون الجسم شاحب أو داكن\n• نزيف في قاعدة الزعانف\n• سباحة حلزونية، خمول\n• نفوق مرتفع في الزريعة واليافعين",
+                "• Вздутый живот, экзофтальмия\n• Бледная или тёмная окраска тела\n• Кровоизлияния у основания плавников\n• Спиральное плавание, вялость\n• Высокая смертность среди мальков и сеголеток"
+            ),
+            treatment: t3(
+                "• No antiviral treatment available\n• Reduce stress factors immediately\n• Optimize water temperature\n• Remove dead fish promptly\n• Consider early harvest if outbreak occurs near market size",
+                "• Aucun traitement antiviral disponible\n• Réduire immédiatement les facteurs de stress\n• Optimiser la température de l'eau\n• Retirer rapidement les poissons morts\n• Envisager une récolte précoce en cas d'épidémie",
+                "• لا يوجد علاج مضاد للفيروسات\n• تقليل عوامل الإجهاد فورًا\n• تحسين درجة حرارة الماء\n• إزالة الأسماك النافقة فورًا\n• النظر في الحصاد المبكر إذا حدث التفشي بالقرب من حجم التسويق",
+                "• Противовирусного лечения нет\n• Немедленное снижение факторов стресса\n• Оптимизация температуры воды\n• Своевременное удаление мёртвой рыбы\n• Рассмотреть ранний вылов при вспышке"
+            ),
+            prevention: t3(
+                "• Strict quarantine protocols\n• Use certified disease-free eggs\n• UV treatment of all incoming water\n• Regular surveillance and testing\n• Avoid stress factors",
+                "• Protocoles de quarantaine stricts\n• Utiliser des œufs certifiés sans maladie\n• Traitement UV de toute l'eau entrante\n• Surveillance et tests réguliers\n• Éviter les facteurs de stress",
+                "• بروتوكولات حجر صارمة\n• استخدام بيض ومخزون خالٍ من الأمراض معتمد\n• معالجة جميع مياه الدخول بالأشعة فوق البنفسجية\n• مراقبة واختبار منتظمين\n• تجنب عوامل الإجهاد",
+                "• Строгие карантинные протоколы\n• Использование сертифицированного здорового яйца\n• УФ-обработка всей поступающей воды\n• Регулярный надзор и тестирование\n• Избегание стресс-факторов"
+            )
+        }, {
+            id: "bacterial-gill",
+            name: t3("Bacterial Gill Disease", "Maladie Bactérienne des Branchies", "مرض الخياشيم البكتيري", "Бактериальная болезнь жабр"),
+            type: "bacterial",
+            severity: "medium",
+            symptoms: t3(
+                "• Rapid breathing, gasping at surface\n• Pale, swollen gills with excessive mucus\n• Gills may show necrosis or hemorrhaging\n• Lethargy, loss of appetite\n• Increased mortality",
+                "• Respiration rapide, gaspillage en surface\n• Branchies pâles, gonflées avec excès de mucus\n• Les branchies peuvent montrer une nécrose ou des hémorragies\n• Léthargie, perte d'appétit\n• Mortalité accrue",
+                "• تنفس سريع، لهاث على السطح\n• خياشيم شاحبة ومتورمة مع مخاط زائد\n• قد تظهر الخياشيم نخرًا أو نزيفًا\n• خمول، فقدان الشهية\n• زيادة النفوق",
+                "• Учащённое дыхание, хватание воздуха у поверхности\n• Бледные, отёчные жабры с избытком слизи\n• На жабрах может быть некроз или кровоизлияния\n• Вялость, потеря аппетита\n• Повышенная смертность"
+            ),
+            treatment: t3(
+                "• Antibiotic medicated feed (oxytetracycline, florfenicol)\n• Bath treatments with disinfectants\n• Improve water quality: increase flow, reduce organic load\n• Salt baths (10-30 g/L) for 10-30 minutes\n• Supportive care: reduce stress",
+                "• Aliment médicamenteux avec antibiotiques (oxytétracycline, florfenicol)\n• Bains avec désinfectants\n• Améliorer la qualité de l'eau : augmenter le débit, réduire la charge organique\n• Bains de sel (10-30 g/L) pendant 10-30 minutes\n• Soins de soutien : réduire le stress",
+                "• علف دوائي بالمضادات الحيوية (أوكسي تتراسيكلين، فلورفينيكول)\n• حمامات علاجية بالمطهرات\n• تحسين جودة المياه: زيادة التدفق، تقليل الحمل العضوي\n• حمامات ملحية (10-30 جم/لتر) لمدة 10-30 دقيقة\n• رعاية داعمة: تقليل الإجهاد",
+                "• Лечебный корм с антибиотиками (окситетрациклин, флорфеникол)\n• Ванны с дезинфектантами\n• Улучшение качества воды: увеличение протока, снижение органической нагрузки\n• Солевые ванны (10-30 г/л) на 10-30 минут\n• Поддерживающая терапия: снижение стресса"
+            ),
+            prevention: t3(
+                "• Maintain excellent water quality\n• Avoid overcrowding\n• Regular gill health monitoring\n• Disinfect nets and handling equipment\n• Keep organic loading low",
+                "• Maintenir une excellente qualité d'eau\n• Éviter le surpeuplement\n• Surveillance régulière de la santé des branchies\n• Désinfecter les filets et l'équipement\n• Maintenir une faible charge organique",
+                "• الحفاظ على جودة مياه ممتازة\n• تجنب الاكتظاظ\n• مراقبة صحة الخياشيم بانتظام\n• تطهير الشباك ومعدات المناولة\n• الحفاظ على حمل عضوي منخفض",
+                "• Поддержание отличного качества воды\n• Избегание перенаселения\n• Регулярный мониторинг здоровья жабр\n• Дезинфекция сетей и оборудования\n• Поддержание низкой органической нагрузки"
+            )
+        }, {
+            id: "ich",
+            name: t3("Ichthyophthiriasis (Ich / White Spot)", "Ichthyophthiriase (Ich / Points Blancs)", "مرض البقع البيضاء (Ich)", "Ихтиофтириоз (Их / Белая пятнистость)"),
+            type: "parasitic",
+            severity: "medium",
+            symptoms: t3(
+                "• Small white spots on skin and gills (1mm)\n• Flashing behavior (rubbing against objects)\n• Rapid breathing, gasping\n• Lethargy, loss of appetite\n• Clamped fins",
+                "• Petites taches blanches sur la peau et les branchies (1mm)\n• Comportement de flash (frottement contre les objets)\n• Respiration rapide, gaspillage\n• Léthargie, perte d'appétit\n• Nageoires serrées",
+                "• بقع بيضاء صغيرة على الجلد والخياشيم (1 مم)\n• سلوك الوميض (الاحتكاك بالأشياء)\n• تنفس سريع، لهاث\n• خمول، فقدان الشهية\n• زعانف مقروصة",
+                "• Мелкие белые точки на коже и жабрах (1 мм)\n• Поведение вспышки (трение о предметы)\n• Учащённое дыхание, хватание воздуха\n• Вялость, потеря аппетита\n• Сжатые плавники"
+            ),
+            treatment: t3(
+                "• Raise water temperature to 25-28°C (accelerates life cycle)\n• Formalin bath (25-50 ppm for 30-60 minutes)\n• Malachite green (0.1 ppm) or copper sulfate\n• Salt baths (15-30 g/L for 30 minutes)\n• Multiple treatments required (7-10 day cycle)",
+                "• Augmenter la température de l'eau à 25-28°C (accélère le cycle de vie)\n• Bain de formol (25-50 ppm pendant 30-60 minutes)\n• Vert de malachite (0.1 ppm) ou sulfate de cuivre\n• Bains de sel (15-30 g/L pendant 30 minutes)\n• Traitements multiples requis (cycle de 7-10 jours)",
+                "• رفع درجة حرارة الماء إلى 25-28 درجة مئوية (يسرع دورة الحياة)\n• حمام الفورمالين (25-50 جزء في المليون لمدة 30-60 دقيقة)\n• أخضر المالاكيت (0.1 جزء في المليون) أو كبريتات النحاس\n• حمامات ملحية (15-30 جم/لتر لمدة 30 دقيقة)\n• مطلوب علاجات متعددة (دورة 7-10 أيام)",
+                "• Повышение температуры воды до 25-28°C (ускоряет жизненный цикл)\n• Ванна с формалином (25-50 ppm на 30-60 минут)\n• Малахитовый зелёный (0.1 ppm) или сульфат меди\n• Солевые ванны (15-30 г/л на 30 минут)\n• Требуется многократное лечение (цикл 7-10 дней)"
+            ),
+            prevention: t3(
+                "• Quarantine all new fish\n• Maintain optimal water quality\n• Avoid rapid temperature changes\n• Reduce stress factors\n• Disinfect nets and equipment",
+                "• Mettre en quarantaine tous les nouveaux poissons\n• Maintenir une qualité d'eau optimale\n• Éviter les changements rapides de température\n• Réduire les facteurs de stress\n• Désinfecter les filets et l'équipement",
+                "• حجر جميع الأسماك الجديدة\n• الحفاظ على جودة مياه مثلى\n• تجنب التغيرات السريعة في درجة الحرارة\n• تقليل عوامل الإجهاد\n• تطهير الشباك والمعدات",
+                "• Карантин для всей новой рыбы\n• Поддержание оптимального качества воды\n• Избегание резких перепадов температуры\n• Снижение стресс-факторов\n• Дезинфекция сетей и оборудования"
+            )
+        }];
+
+        /* ----- TASK DATA (with new tasks added) ----- */
+        const TASKS = {
+            daily: [
+                { zone: t3("Feeding", "Alimentation", "التغذية", "Кормление"), items: [
+                        { t: t3("06:00", "06:00", "06:00", "06:00"), text: t3("Morning fish feed", "Alimentation matinale des poissons", "تغذية الأسماك صباحًا", "Утреннее кормление рыбы") },
+                        { t: t3("12:00", "12:00", "12:00", "12:00"), text: t3("Afternoon fish feed", "Alimentation de l'après-midi", "تغذية الأسماك ظهرًا", "Дневное кормление рыбы") },
+                        { t: t3("18:00", "18:00", "18:00", "18:00"), text: t3("Evening fish feed", "Alimentation du soir", "تغذية الأسماك مساءً", "Вечернее кормление рыбы") },
+                        { t: STR.evening, text: t3("Feed preparation for each tank", "Préparation de l'aliment pour chaque bassin", "تحضير العلف لكل حوض", "Подготовка корма для каждого бассейна") }
+                    ] },
+                { zone: t3("Floor & Tank Cleaning", "Nettoyage du Sol & des Bassins", "تنظيف الأرضية والأحواض", "Уборка пола и чистка резервуаров"),
+                    items: [
+                        { t: STR.morning, text: t3("Floor cleaning", "Nettoyage du sol", "تنظيف الأرضية", "Уборка пола") },
+                        { t: STR.evening, text: t3("Floor cleaning", "Nettoyage du sol", "تنظيف الأرضية", "Уборка пола") },
+                        { t: STR.afternoon, text: t3("Clean system and fish tank outside walls", "Nettoyer le système et les murs extérieurs", "تنظيف النظام والجدران الخارجية لأحواض الأسماك", "Очистка системы и наружных стенок рыбоводных бассейнов") }
+                    ] },
+                { zone: t3("Water Quality", "Qualité de l'Eau", "جودة المياه", "Качество воды"), items: [
+                        { t: STR.morning, text: t3("Test DO₂, pH and temperature", "Tester DO₂, pH et température", "اختبار الأكسجين المذاب ودرجة الحموضة ودرجة الحرارة", "Проверка растворённого кислорода, pH и температуры") },
+                        { t: STR.evening, text: t3("Test DO₂, pH and temperature", "Tester DO₂, pH et température", "اختبار الأكسجين المذاب ودرجة الحموضة ودرجة الحرارة", "Проверка растворённого кислорода, pH и температуры") }
+                    ] },
+                { zone: t3("Fish Health", "Santé des Poissons", "صحة الأسماك", "Здоровье рыбы"), items: [
+                        t3("Check for dead fish, remove & check health of other fish", "Vérifier les poissons morts, retirer & vérifier la santé des autres", "التحقق من وجود أسماك نافقة، إزالتها وفحص صحة بقية الأسماك", "Проверить на наличие погибшей рыбы, удалить её и проверить здоровье остальной рыбы")
+                    ] },
+                { zone: t3("Equipment", "Équipement", "المعدات", "Оборудование"), items: [
+                        t3("Check pipes and fittings for leakages", "Vérifier les tuyaux et raccords pour les fuites", "فحص الأنابيب والوصلات بحثًا عن التسريبات", "Проверить трубы и фитинги на наличие утечек"),
+                        t3("Confirm pumps running, no unusual noise", "Vérifier que les pompes fonctionnent sans bruit anormal", "التأكد من تشغيل المضخات دون أصوات غير معتادة", "Убедиться, что насосы работают без посторонних шумов"),
+                        t3("Check blowers", "Vérifier les soufflantes", "فحص النافخات", "Проверить воздуходувки"),
+                        t3("Check heaters", "Vérifier les chauffages", "فحص السخانات", "Проверить нагреватели"),
+                        t3("Check float valves are working", "Vérifier le fonctionnement des vannes à flotteur", "التحقق من عمل صمامات العوامة", "Проверить работу поплавковых клапанов"),
+                        t3("Check alarm panel — no active faults", "Vérifier le panneau d'alarme — pas de défauts actifs", "فحص لوحة الإنذار — لا توجد أعطال نشطة", "Проверить панель сигнализации — нет активных неисправностей")
+                    ] },
+                { zone: t3("Biosecurity", "Biosécurité", "الأمن الحيوي", "Биобезопасность"), items: [
+                        t3("Foot-bath topped up and in use", "Bain de pieds rempli et utilisé", "تعبئة حوض تعقيم الأحذية والتأكد من استخدامه", "Дезинфекционная ванна для обуви заполнена и используется"),
+                        t3("Disinfect handling tools after use", "Désinfecter les outils après utilisation", "تعقيم أدوات التداول بعد الاستخدام", "Дезинфицировать инструменты после использования")
+                    ] },
+                { zone: t3("Records", "Enregistrements", "السجلات", "Учёт"), items: [
+                        t3("Log feed totals", "Enregistrer les totaux d'alimentation", "تسجيل إجمالي كميات العلف", "Записать общее количество корма"),
+                        t3("Log mortality", "Enregistrer la mortalité", "تسجيل النفوق", "Записать падёж"),
+                        t3("Log all readings in system", "Enregistrer toutes les lectures dans le système", "تسجيل جميع القراءات في النظام", "Записать все показания в систему")
+                    ] }
+            ],
+            weekly: [
+                { zone: t3("Water Quality", "Qualité de l'Eau", "جودة المياه", "Качество воды"), items: [
+                        t3("Nitrite test", "Test nitrite", "اختبار النتريت", "Тест на нитрит"),
+                        t3("Nitrate test", "Test nitrate", "اختبار النترات", "Тест на нитрат"),
+                        t3("Ammonia test", "Test ammoniac", "اختبار الأمونيا", "Тест на аммиак"),
+                        t3("General hardness (GH) test", "Test de dureté générale (GH)", "اختبار العسر الكلي (GH)", "Тест общей жёсткости (GH)"),
+                        t3("TSS / solids check", "Vérification TSS / solides", "فحص المواد الصلبة العالقة (TSS)", "Проверка взвешенных твёрдых веществ (TSS)"),
+                        t3("Alkalinity (KH) test", "Test d'alcalinité (KH)", "اختبار القلوية (KH)", "Тест щёлочности (KH)")
+                    ] },
+                { zone: t3("Equipment", "Équipement", "المعدات", "Оборудование"), items: [
+                        t3("Open protein skimmer drain for 5 seconds", "Ouvrir la vidange de l'écumeur de protéines pendant 5 secondes", "فتح تصريف مزيل البروتين لمدة 5 ثوان", "Открыть слив пеноотделителя на 5 секунд"),
+                        t3("Open radial flow settlers for 5 seconds", "Ouvrir les décanteurs radiaux pendant 5 secondes", "فتح المرسبات الشعاعية لمدة 5 ثوان", "Открыть радиальные отстойники на 5 секунд"),
+                        t3("Check drum filter screens", "Vérifier les tamis du filtre tambour", "فحص شاشات فلتر الدرم", "Проверить сетки барабанного фильтра"),
+                        t3("Inspect UV sterilizer output and check lamps working", "Inspecter la sortie du stérilisateur UV et vérifier le fonctionnement des lampes", "فحص مخرج معقم الأشعة فوق البنفسجية والتأكد من عمل المصابيح", "Проверить выход УФ-стерилизатора и работоспособность ламп"),
+                        t3("Check pump seals for leaks", "Vérifier les joints de pompe pour les fuites", "فحص حلقات إحكام المضخات بحثًا عن تسريبات", "Проверить уплотнения насосов на утечки"),
+                        t3("Oxygen generator check", "Vérification du générateur d'oxygène", "فحص مولد الأكسجين", "Проверка генератора кислорода")
+                    ] },
+                { zone: t3("Maintenance", "Maintenance", "الصيانة", "Техническое обслуживание"), items: [
+                        t3("Lubricate / grease pump and blower motors", "Lubrifier / graisser les pompes et les moteurs des soufflantes", "تشحيم محركات المضخات والنافخات", "Смазать двигатели насосов и воздуходувок"),
+                        t3("Check belts and couplings for wear", "Vérifier l'usure des courroies et accouplements", "فحص الأحزمة والوصلات بحثًا عن التآكل", "Проверить ремни и муфты на износ"),
+                        t3("Inspect valves and fittings, tighten as needed", "Inspecter les vannes et raccords, serrer si nécessaire", "فحص الصمامات والوصلات وإحكام ربطها عند الحاجة", "Проверить клапаны и фитинги, подтянуть при необходимости"),
+                        t3("Test backup pump / generator switchover", "Tester le basculement de la pompe de secours / générateur", "اختبار التحويل إلى المضخة الاحتياطية / المولد", "Проверить переключение на резервный насос / генератор"),
+                        t3("Clean blower and fan intake filters", "Nettoyer les filtres d'admission des soufflantes et ventilateurs", "تنظيف فلاتر سحب الهواء للنافخات والمراوح", "Очистить воздушные фильтры воздуходувок и вентиляторов"),
+                        t3("Check float switches and water level sensors", "Vérifier les interrupteurs à flotteur et les capteurs de niveau d'eau", "فحص مفاتيح العوامة وحساسات مستوى المياه", "Проверить поплавковые выключатели и датчики уровня воды"),
+                        t3("Inspect electrical panel and connections (dust / corrosion)", "Inspecter le panneau électrique et les connexions (poussière / corrosion)", "فحص اللوحة الكهربائية والتوصيلات (غبار / تآكل)", "Проверить электрощит и соединения (пыль / коррозия)"),
+                        t3("Check aeration diffusers / air stones for clogging", "Vérifier l'encrassement des diffuseurs d'aération / pierres à air", "فحص موزعات الهواء / أحجار الهواء بحثًا عن الانسداد", "Проверить аэрационные диффузоры / распылители на засорение")
+                    ] },
+                { zone: t3("Fish Management", "Gestion des Poissons", "إدارة الأسماك", "Управление рыбой"), items: [
+                        t3("Fish grading / size sorting", "Classement / tri des poissons par taille", "فرز الأسماك حسب الحجم", "Сортировка рыбы по размеру")
+                    ] },
+                { zone: t3("Feeding", "Alimentation", "التغذية", "Кормление"), items: [
+                        t3("Recalculate feed rate vs. estimated biomass", "Recalculer le taux d'alimentation par rapport à la biomasse estimée", "إعادة حساب معدل التغذية بناءً على الكتلة الحيوية المقدرة", "Пересчитать норму кормления с учётом расчётной биомассы")
+                    ] },
+                { zone: t3("Biosecurity", "Biosécurité", "الأمن الحيوي", "Биобезопасность"), items: [
+                        t3("Full disinfection of nets & handling tools", "Désinfection complète des filets et outils de manipulation", "تعقيم شامل للشباك وأدوات التداول", "Полная дезинфекция сетей и инструментов"),
+                        t3("Check quarantine tanks status", "Vérifier l'état des bassins de quarantaine", "فحص حالة أحواض الحجر الصحي", "Проверить состояние карантинных бассейнов")
+                    ] },
+                { zone: t3("Records", "Enregistrements", "السجلات", "Учёт"), items: [
+                        t3("Weekly summary report", "Rapport sommaire hebdomadaire", "التقرير الأسبوعي الموجز", "Еженедельный сводный отчёт"),
+                        t3("Growth sampling — weigh subsample", "Échantillonnage de croissance — peser un sous-échantillon", "أخذ عينة نمو — وزن عينة فرعية", "Отбор проб роста — взвешивание подвыборки")
+                    ] }
+            ],
+            monthly: [
+                { zone: t3("Water Quality", "Qualité de l'Eau", "جودة المياه", "Качество воды"), items: [
+                        t3("Open drainage from pipe to drum filter", "Ouvrir la vidange du tuyau vers le filtre tambour", "فتح تصريف الأنبوب إلى فلتر الدرم", "Открыть слив из трубы в барабанный фильтр"),
+                        t3("Open drainage from system pipe", "Ouvrir la vidange du tuyau du système", "فتح تصريف أنبوب النظام", "Открыть слив из системной трубы"),
+                        t3("Calibrate pH probe", "Étalonner la sonde pH", "معايرة مسبار الحموضة (pH)", "Калибровка pH-датчика"),
+                        t3("Calibrate DO probe and check electrolyte in sensor", "Étalonner la sonde DO et vérifier l'électrolyte", "معايرة مسبار الأكسجين المذاب والتحقق من الإلكتروليت في الحساس", "Калибровка датчика растворённого кислорода и проверка электролита"),
+                        t3("Full water panel — phosphate, metals if applicable", "Panel d'eau complet — phosphate, métaux si applicables", "تحليل مياه شامل — الفوسفات والمعادن إن أمكن", "Полный анализ воды — фосфаты, металлы (при необходимости)")
+                    ] },
+                { zone: t3("Equipment", "Équipement", "المعدات", "Оборудование"), items: [
+                        t3("Inspect plumbing / pipework for leaks", "Inspecter la plomberie / tuyauterie pour les fuites", "فحص الأنابيب والتمديدات بحثًا عن التسريبات", "Проверить трубопроводы на утечки"),
+                        t3("Service backup generator / test alarm & fail-safe systems", "Entretenir le générateur de secours / tester les systèmes d'alarme et de sécurité", "صيانة المولد الاحتياطي / اختبار أنظمة الإنذار والسلامة", "Обслуживание резервного генератора / проверка систем сигнализации и безопасности")
+                    ] },
+                { zone: t3("Fish Health", "Santé des Poissons", "صحة الأسماك", "Здоровье рыбы"), items: [
+                        t3("Full health inspection", "Inspection sanitaire complète", "فحص صحي شامل", "Полный осмотр здоровья"),
+                        t3("Parasite check (Ich etc.)", "Vérification des parasites (Ich etc.)", "فحص الطفيليات (مثل الإخ)", "Проверка на паразитов (ихтиофтириоз и др.)"),
+                        t3("Weight / length sampling for growth curve", "Échantillonnage poids / longueur pour la courbe de croissance", "أخذ عينات الوزن / الطول لمنحنى النمو", "Отбор проб веса / длины для кривой роста")
+                    ] },
+                { zone: t3("Biosecurity", "Biosécurité", "الأمن الحيوي", "Биобезопасность"), items: [
+                        t3("Review protocol compliance", "Examiner la conformité au protocole", "مراجعة الالتزام بالبروتوكول", "Проверка соблюдения протокола"),
+                        t3("Restock PPE & disinfectant supplies", "Réapprovisionner les EPI et les désinfectants", "إعادة تعبئة معدات الحماية الشخصية والمطهرات", "Пополнение запасов СИЗ и дезинфицирующих средств")
+                    ] },
+                { zone: t3("Records", "Enregistrements", "السجلات", "Учёт"), items: [
+                        t3("Monthly production report", "Rapport de production mensuel", "التقرير الشهري للإنتاج", "Ежемесяный отчёт по производству"),
+                        t3("Feed conversion ratio (FCR) calculation", "Calcul du taux de conversion alimentaire (FCR)", "حساب معدل التحويل الغذائي (FCR)", "Расчёт коэффициента конверсии корма (FCR)")
+                    ] }
+            ]
+        };
+
+        const PERIODIC = [
+            { id: "per-01", title: t3("Full system drain and clean", "Vidange et nettoyage complet du système", "تصريف وتنظيف كامل للنظام", "Полный слив и очистка системы"), intervalDays: 90 },
+            { id: "per-02", title: t3("Sludge / solids removal — settling tanks", "Élimination des boues / solides — bassins de décantation", "إزالة الحمأة / المواد الصلبة — أحواض الترسيب", "Удаление ила / осадка — отстойники"), intervalDays: 30 },
+            { id: "per-03", title: t3("UV lamp replacement (~90,000 hrs run time)", "Remplacement de la lampe UV (~90 000 heures de fonctionnement)", "استبدال مصباح الأشعة فوق البنفسجية (~90000 ساعة تشغيل)", "Замена УФ-лампы (~90 000 часов наработки)"), runtimeBased: true },
+            { id: "per-04", title: t3("Rotate / restock probe calibration solutions", "Rotation / réapprovisionnement des solutions d'étalonnage", "تدوير / إعادة تعبئة محاليل معايرة المسابير", "Ротация / пополнение калибровочных растворов"), intervalDays: 60 },
+            { id: "per-05", title: t3("Fish grading / size sorting", "Classement / tri des poissons par taille", "فرز الأسماك حسب الحجم", "Сортировка рыбы по размеру"), intervalDays: 45 },
+            { id: "per-06", title: t3("Harvest planning review", "Examen de la planification de la récolte", "مراجعة التخطيط للحصاد", "Обзор планирования вылова"), intervalDays: 120 },
+            { id: "per-07", title: t3("Equipment calibration certificate renewal", "Renouvellement du certificat d'étalonnage", "تجديد شهادة معايرة المعدات", "Продление сертификата калибровки оборудования"), intervalDays: 365 },
+            { id: "per-08", title: t3("Backup power fuel check", "Vérification du carburant de secours", "فحص وقود الطاقة الاحتياطية", "Проверка топлива для резервного питания"), intervalDays: 30 },
+            { id: "per-09", title: t3("Broodstock health screening", "Dépistage sanitaire des géniteurs", "فحص صحي لقطيع التوالد", "Проверка здоровья маточного стада"), intervalDays: 180 }
+        ];
+
+        /* ----- Species Database ----- */
+        const SPECIES_DB = {
+            'Rainbow Trout': { color: '#ff6b6b', defaultFeedRate: 1.8, defaultWeight: 200 },
+            'Brown Trout': { color: '#8B4513', defaultFeedRate: 1.6, defaultWeight: 300 },
+            'Brook Trout': { color: '#ffa94d', defaultFeedRate: 1.7, defaultWeight: 150 },
+            'Tilapia': { color: '#4ecdc4', defaultFeedRate: 2.5, defaultWeight: 350 },
+            'Orange Carp': { color: '#ff8c42', defaultFeedRate: 2.0, defaultWeight: 400 },
+            'Grass Carp': { color: '#6b8e23', defaultFeedRate: 1.8, defaultWeight: 500 },
+            'Silver Carp': { color: '#c0c0c0', defaultFeedRate: 1.5, defaultWeight: 450 },
+            'Bighead Carp': { color: '#8fbc8f', defaultFeedRate: 1.6, defaultWeight: 480 },
+            'Common Carp': { color: '#cd853f', defaultFeedRate: 1.9, defaultWeight: 350 },
+            'Catfish': { color: '#4a4a4a', defaultFeedRate: 2.2, defaultWeight: 600 },
+            'Arctic Char': { color: '#ff6b8a', defaultFeedRate: 1.5, defaultWeight: 250 },
+            'Tiger Trout': { color: '#d4a373', defaultFeedRate: 1.7, defaultWeight: 280 },
+            'Atlantic Salmon': { color: '#ff7f50', defaultFeedRate: 1.4, defaultWeight: 800 },
+            'Coho Salmon': { color: '#cd5c5c', defaultFeedRate: 1.5, defaultWeight: 700 },
+            'Chinook Salmon': { color: '#b22222', defaultFeedRate: 1.3, defaultWeight: 1000 },
+            'Pike': { color: '#2f4f4f', defaultFeedRate: 1.2, defaultWeight: 500 },
+            'Perch': { color: '#556b2f', defaultFeedRate: 1.8, defaultWeight: 150 },
+            'Walleye': { color: '#b8860b', defaultFeedRate: 1.4, defaultWeight: 300 },
+            'Sturgeon': { color: '#708090', defaultFeedRate: 0.8, defaultWeight: 2000 },
+            'Barramundi': { color: '#20b2aa', defaultFeedRate: 2.0, defaultWeight: 450 }
+        };
+
+        const SPECIES_LIST = Object.keys(SPECIES_DB);
+
+        /* ----- state & utils ----- */
+        let LANG = "en";
+        const LOCALE = { en: "en-US", fr: "fr-FR", ar: "ar-EG", ru: "ru-RU" };
+        const tr = (obj) => obj[LANG] || obj.en;
+
+        let currentTab = "daily";
+        let cache = { daily: {}, weekly: {}, monthly: {}, periodic: {} };
+        let feedData = [];
+        let storageAvailable = (typeof window.storage !== "undefined");
+        const memoryFallback = {};
+
+        function pad(n) { return n.toString().padStart(2, "0"); }
+
+        function dayKey(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+
+        function monthKey(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+
+        function isoWeekKey(d = new Date()) {
+            const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            const dayNum = (dt.getUTCDay() + 6) % 7;
+            dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
+            const firstThursday = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
+            const week = 1 + Math.round(((dt - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+            return `${dt.getUTCFullYear()}-W${pad(week)}`;
+        }
+
+        function periodKeyFor(tab) {
+            if (tab === "daily") return `checklist:daily:${dayKey()}`;
+            if (tab === "weekly") return `checklist:weekly:${isoWeekKey()}`;
+            if (tab === "monthly") return `checklist:monthly:${monthKey()}`;
+            return null;
+        }
+
+        function slug(zoneEn, idx) { return zoneEn.slice(0, 3).toLowerCase() + "-" + idx; }
+
+        async function storeGet(key) {
+            if (!storageAvailable) return memoryFallback[key] || {};
+            try {
+                const r = await window.storage.get(key, false);
+                return r ? JSON.parse(r.value) : {};
+            } catch (e) { return memoryFallback[key] || {}; }
+        }
+
+        async function storeSet(key, obj) {
+            memoryFallback[key] = obj;
+            if (!storageAvailable) return;
+            try {
+                await window.storage.set(key, JSON.stringify(obj), false);
+            } catch (e) { /* keep in-memory */ }
+        }
+
+        function countFor(tab) {
+            if (tab === "periodic") {
+                let ok = 0;
+                PERIODIC.forEach(p => { if (periodicStatus(p).state === "ok") ok++; });
+                return { done: ok, total: PERIODIC.length };
+            }
+            const zones = TASKS[tab];
+            let total = 0, done = 0;
+            zones.forEach(z => {
+                z.items.forEach((_, i) => {
+                    total++;
+                    if (cache[tab][slug(z.zone.en, i)]) done++;
+                });
+            });
+            return { done, total };
+        }
+
+        function periodicStatus(p) {
+            const rec = cache.periodic[p.id];
+            const lastDone = rec && rec.lastDone ? rec.lastDone : null;
+            if (p.runtimeBased) {
+                return { state: "track", label: lastDone ? `${tr(STR.lastPrefix)} ${lastDone}` : tr(STR.trackHours), daysLeft: null };
+            }
+            if (!lastDone) { return { state: "overdue", label: tr(STR.neverLogged), daysLeft: null }; }
+            const last = new Date(lastDone + "T00:00:00");
+            const due = new Date(last.getTime() + p.intervalDays * 86400000);
+            const now = new Date();
+            const daysLeft = Math.round((due - now) / 86400000);
+            if (daysLeft < 0) return { state: "overdue", label: `${tr(STR.overdue)} ${Math.abs(daysLeft)}${tr(STR.daysUnit)}`, daysLeft };
+            if (daysLeft <= 7) return { state: "due", label: `${tr(STR.dueIn)} ${daysLeft}${tr(STR.daysUnit)}`, daysLeft };
+            return { state: "ok", label: `${tr(STR.dueIn)} ${daysLeft}${tr(STR.daysUnit)}`, daysLeft };
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.borderColor = isSuccess ? '#4fd1c5' : '#e5534b';
+            toast.classList.remove('error');
+            if (!isSuccess) toast.classList.add('error');
+            toast.classList.add('show');
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+
+        function generateReportText(tab) {
+            const lines = [`RAS OPS — ${tr(STR.reportFor)}: ${tabLabel(tab)}`, `${new Date().toLocaleDateString(LOCALE[LANG], { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`];
+
+            if (tab === "periodic") {
+                PERIODIC.forEach(p => { lines.push(`${tr(p.title)} — ${periodicStatus(p).label}`); });
+            } else if (tab === "diseases") {
+                lines.push(`\n${tr(STR.diseases)}\n${'='.repeat(50)}`);
+                DISEASES.forEach(d => {
+                    lines.push(`\n${tr(d.name)} (${d.type} - ${d.severity})`);
+                    lines.push(`  ${tr(STR.symptoms)}: ${tr(d.symptoms).replace(/\n/g, '\n    ')}`);
+                    lines.push(`  ${tr(STR.treatment)}: ${tr(d.treatment).replace(/\n/g, '\n    ')}`);
+                    lines.push(`  ${tr(STR.prevention)}: ${tr(d.prevention).replace(/\n/g, '\n    ')}`);
+                });
+            } else if (tab === "feed") {
+                lines.push(`\n${tr(STR.feedCalculator)}\n${'='.repeat(50)}`);
+                let totalFish = 0, totalBiomass = 0, totalFeed = 0;
+                feedData.forEach(tank => {
+                    const feed = (tank.count * tank.weight * tank.feedRate) / 100;
+                    totalFish += tank.count;
+                    totalBiomass += (tank.count * tank.weight) / 1000;
+                    totalFeed += feed;
+                    lines.push(`Tank ${tank.id}: ${tank.species} | ${tank.count} fish | ${tank.weight}g avg | ${tank.feedRate}% | ${feed.toFixed(1)}g feed`);
+                });
+                lines.push(`\n${tr(STR.totalFish)}: ${totalFish}`);
+                lines.push(`${tr(STR.totalBiomass)}: ${totalBiomass.toFixed(2)} kg`);
+                lines.push(`${tr(STR.totalDailyFeed)}: ${(totalFeed/1000).toFixed(3)} kg`);
+            } else {
+                const zones = TASKS[tab];
+                let totalDone = 0, totalAll = 0;
+                zones.forEach(z => {
+                    lines.push(`${tr(z.zone).toUpperCase()}`);
+                    z.items.forEach((entry, i) => {
+                        const id = slug(z.zone.en, i);
+                        const isDone = !!cache[tab][id];
+                        const isObj = typeof entry === "object" && entry.text;
+                        const text = isObj ? tr(entry.text) : tr(entry);
+                        const timePart = isObj ? ` (${tr(entry.t)})` : "";
+                        const meta = cache[tab][id] || {};
+                        const worker = meta.worker || '';
+                        const completedDate = meta.completedDate || '';
+                        totalAll++;
+                        if (isDone) totalDone++;
+                        lines.push(`  [${isDone ? "x" : " "}] ${text}${timePart}${worker ? ` — Worker: ${worker}` : ''}${completedDate ? ` — Completed: ${completedDate}` : ''}`);
+                    });
+                    lines.push("");
+                });
+                const pct = totalAll ? Math.round(100 * totalDone / totalAll) : 0;
+                lines.push(`${tr(STR.completion)}: ${totalDone}/${totalAll} (${pct}%)`);
+            }
+            return lines.join("\n");
+        }
+
+        /* ----- EMAIL SENDING ----- */
+        async function sendEmailDirectly(tab) {
+            const subject = `RAS OPS — ${tabLabel(tab)} — ${dayKey()}`;
+            const body = generateReportText(tab);
+
+            try {
+                const formData = new FormData();
+                formData.append('access_key', 'c7a8b9d0-e1f2-3a4b-5c6d-7e8f9a0b1c2d');
+                formData.append('email', 'aquaculturesystem@gmail.com');
+                formData.append('subject', subject);
+                formData.append('message', body);
+                formData.append('from_name', 'RAS OPS Task Log');
+
+                const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success === true) {
+                    showToast(tr(STR.emailSent), true);
+                    return true;
+                }
+            } catch (e) { console.log('Web3Forms failed:', e); }
+
+            try {
+                const response = await fetch('https://formspree.io/f/xpznkkgg', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ to: 'aquaculturesystem@gmail.com', subject: subject, message: body })
+                });
+                if (response.ok) {
+                    showToast(tr(STR.emailSent), true);
+                    return true;
+                }
+            } catch (e) { console.log('Formspree failed:', e); }
+
+            try {
+                const mailtoLink = `mailto:aquaculturesystem@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                const win = window.open(mailtoLink, '_blank');
+                if (win) {
+                    showToast(tr(STR.emailQueued), true);
+                    return true;
+                } else {
+                    window.location.href = mailtoLink;
+                    showToast(tr(STR.emailQueued), true);
+                    return true;
+                }
+            } catch (e) {
+                console.log('Mailto fallback failed:', e);
+                showToast(tr(STR.emailFailed), false);
+                return false;
+            }
+        }
+
+        function renderGauges() {
+            const rail = document.getElementById("rail");
+            const d = countFor("daily"), w = countFor("weekly"), m = countFor("monthly");
+            const dPct = d.total ? Math.round(100 * d.done / d.total) : 0;
+            const wPct = w.total ? Math.round(100 * w.done / w.total) : 0;
+            const mPct = m.total ? Math.round(100 * m.done / m.total) : 0;
+
+            const gauge = (pct, color) => {
+                const r = 34, cx = 44, cy = 44, circ = 2 * Math.PI * r * 0.75;
+                const dash = (pct / 100) * circ;
+                return `<svg width="88" height="88" viewBox="0 0 88 88"><g transform="rotate(135 ${cx} ${cy})">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2b3542" stroke-width="7"
+            stroke-dasharray="${circ} ${2*Math.PI*r}" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+            stroke-dasharray="${dash} ${2*Math.PI*r}" stroke-linecap="round"/>
+        </g></svg>`;
+            };
+
+            rail.innerHTML = `
+          <div class="gauge-card"><div class="lbl">${tr(STR.tabDaily)}</div>${gauge(dPct,"#4fd1c5")}
+            <div class="gauge-pct">${dPct}%</div><div class="gauge-sub">${d.done}/${d.total} ${tr(STR.logged)}</div></div>
+          <div class="gauge-card"><div class="lbl">${tr(STR.tabWeekly)}</div>${gauge(wPct,"#e8a33d")}
+            <div class="gauge-pct">${wPct}%</div><div class="gauge-sub">${w.done}/${w.total} ${tr(STR.logged)}</div></div>
+          <div class="gauge-card"><div class="lbl">${tr(STR.tabMonthly)}</div>${gauge(mPct,"#6d8fe0")}
+            <div class="gauge-pct">${mPct}%</div><div class="gauge-sub">${m.done}/${m.total} ${tr(STR.logged)}</div></div>
+          <div class="periodic-log"><div class="lbl">${tr(STR.periodicUpcoming)}</div>
+            ${PERIODIC.slice().sort((a,b)=>{
+              const sa = periodicStatus(a).daysLeft, sb = periodicStatus(b).daysLeft;
+              return (sa===null?-9999:sa) - (sb===null?-9999:sb);
+            }).slice(0,5).map(p=>{
+              const st = periodicStatus(p);
+              const flag = st.state==="overdue"?"flag-red":st.state==="due"?"flag-amber":"";
+              const title = tr(p.title);
+              return `<div class="row"><b>${title.length>26?title.slice(0,26)+"…":title}</b><span class="${flag}">${st.label}</span></div>`;
+            }).join("")}
+          </div>`;
+        }
+
+        /* ----- Feed Calculator ----- */
+        function getSpeciesDefaults(species) {
+            const data = SPECIES_DB[species];
+            return data || { color: '#8996a3', defaultFeedRate: 1.5, defaultWeight: 200 };
+        }
+
+        function initFeedData() {
+            if (feedData.length === 0) {
+                const defaultSpecies = ['Rainbow Trout', 'Tilapia', 'Orange Carp', 'Common Carp', 'Catfish', 'Grass Carp', 'Silver Carp', 'Brook Trout', 'Brown Trout', 'Arctic Char'];
+                for (let i = 0; i < 10; i++) {
+                    const sp = defaultSpecies[i % defaultSpecies.length];
+                    const defaults = getSpeciesDefaults(sp);
+                    feedData.push({
+                        id: i + 1,
+                        species: sp,
+                        count: Math.floor(Math.random() * 300) + 80,
+                        weight: defaults.defaultWeight || 200,
+                        feedRate: defaults.defaultFeedRate || 1.5
+                    });
+                }
+            }
+        }
+
+        function renderFeedCalculator() {
+            const el = document.getElementById("content");
+            let html = `
+            <div class="zone">
+              <div class="zone-head">
+                <h3>${tr(STR.feedCalculator)}</h3>
+                <span class="count">${feedData.length} tanks · ${SPECIES_LIST.length} species available</span>
+              </div>
+              <div class="feed-calculator">
+                <table class="feed-table">
+                  <thead>
+                    <tr>
+                      <th style="width:50px;">${tr(STR.tank)}</th>
+                      <th style="min-width:150px;">${tr(STR.fishSpecies)}</th>
+                      <th style="width:100px;">${tr(STR.fishCount)}</th>
+                      <th style="width:110px;">${tr(STR.avgWeight)} (g)</th>
+                      <th style="width:90px;">${tr(STR.feedRate)} (%)</th>
+                      <th style="width:120px;">${tr(STR.dailyFeed)} (g)</th>
+                      <th style="width:40px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>`;
+
+            let totalFish = 0, totalBiomass = 0, totalFeed = 0;
+
+            feedData.forEach((tank, idx) => {
+                const feed = (tank.count * tank.weight * parseFloat(tank.feedRate)) / 100;
+                totalFish += tank.count;
+                totalBiomass += (tank.count * tank.weight) / 1000;
+                totalFeed += feed;
+
+                const speciesOpts = SPECIES_LIST.map(sp =>
+                    `<option value="${sp}" ${tank.species === sp ? 'selected' : ''}>${sp}</option>`
+                ).join('');
+
+                const color = getSpeciesDefaults(tank.species).color || '#8996a3';
+
+                html += `
+              <tr data-idx="${idx}">
+                <td><strong style="color:${color};">T${tank.id}</strong></td>
+                <td>
+                  <select class="fish-species-input" data-idx="${idx}" data-field="species" style="min-width:140px;background:${color}15;border-color:${color}40;">
+                    ${speciesOpts}
+                  </select>
+                </td>
+                <td><input type="number" min="0" step="1" value="${tank.count}" data-idx="${idx}" data-field="count" style="width:80px;"></td>
+                <td><input type="number" min="0" step="5" value="${tank.weight}" data-idx="${idx}" data-field="weight" style="width:80px;"></td>
+                <td><input type="number" min="0" max="5" step="0.1" value="${tank.feedRate}" data-idx="${idx}" data-field="feedRate" style="width:70px;"></td>
+                <td style="font-family:'IBM Plex Mono',monospace;color:${color};">${feed.toFixed(1)} g</td>
+                <td><button class="p-btn" onclick="removeTank(${idx})" style="color:#e5534b;border-color:#e5534b40;">✕</button></td>
+              </tr>`;
+            });
+
+            html += `
+                  </tbody>
+                  <tfoot>
+                    <tr class="feed-total-row">
+                      <td colspan="2" class="total-label">${tr(STR.totalFish)}</td>
+                      <td class="total-value" id="totalFishCount">${totalFish}</td>
+                      <td class="total-label">${tr(STR.totalBiomass)}</td>
+                      <td class="total-value" id="totalBiomass">${totalBiomass.toFixed(2)} kg</td>
+                      <td class="total-label">${tr(STR.totalDailyFeed)}</td>
+                      <td class="total-value" id="totalDailyFeed">${(totalFeed/1000).toFixed(3)} kg</td>
+                    </tr>
+                  </tfoot>
+                </table>
+
+                <div class="feed-actions">
+                  <button class="feed-btn primary" onclick="saveFeedData()">💾 Save Feed Data</button>
+                  <button class="feed-btn success" onclick="addTank()">➕ ${tr(STR.addTank)}</button>
+                  <button class="feed-btn danger" onclick="resetAllTanks()">🔄 ${tr(STR.resetTanks)}</button>
+                </div>
+
+                <div class="feed-summary">
+                  <div class="feed-summary-item">
+                    <div class="label">${tr(STR.totalFish)}</div>
+                    <div class="value total-fish" id="summaryTotalFish">${totalFish}</div>
+                  </div>
+                  <div class="feed-summary-item">
+                    <div class="label">${tr(STR.totalBiomass)}</div>
+                    <div class="value total-biomass" id="summaryTotalBiomass">${totalBiomass.toFixed(2)} kg</div>
+                  </div>
+                  <div class="feed-summary-item">
+                    <div class="label">${tr(STR.totalDailyFeed)}</div>
+                    <div class="value total-feed" id="summaryTotalFeed">${(totalFeed/1000).toFixed(3)} kg</div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+
+            el.innerHTML = html;
+            el.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('change', updateFeedCalculation);
+                input.addEventListener('input', updateFeedCalculation);
+            });
+        }
+
+        function updateFeedCalculation() {
+            const inputs = document.querySelectorAll('.feed-table tbody tr');
+            let totalFish = 0, totalBiomass = 0, totalFeed = 0;
+
+            inputs.forEach(row => {
+                const idx = parseInt(row.dataset.idx);
+                const species = row.querySelector('[data-field="species"]').value;
+                const count = parseInt(row.querySelector('[data-field="count"]').value) || 0;
+                const weight = parseInt(row.querySelector('[data-field="weight"]').value) || 0;
+                const feedRate = parseFloat(row.querySelector('[data-field="feedRate"]').value) || 0;
+
+                feedData[idx] = { id: feedData[idx].id, species, count, weight, feedRate };
+
+                const feed = (count * weight * feedRate) / 100;
+                totalFish += count;
+                totalBiomass += (count * weight) / 1000;
+                totalFeed += feed;
+
+                const feedCell = row.querySelector('td:nth-child(6)');
+                if (feedCell) {
+                    feedCell.textContent = feed.toFixed(1) + ' g';
+                    const color = getSpeciesDefaults(species).color || '#4fd1c5';
+                    feedCell.style.color = color;
+                }
+
+                const tankCell = row.querySelector('td:first-child strong');
+                if (tankCell) {
+                    const color = getSpeciesDefaults(species).color || '#8996a3';
+                    tankCell.style.color = color;
+                }
+
+                const select = row.querySelector('[data-field="species"]');
+                if (select) {
+                    const color = getSpeciesDefaults(species).color || '#8996a3';
+                    select.style.background = color + '15';
+                    select.style.borderColor = color + '40';
+                }
+            });
+
+            document.getElementById('totalFishCount').textContent = totalFish;
+            document.getElementById('totalBiomass').textContent = totalBiomass.toFixed(2) + ' kg';
+            document.getElementById('totalDailyFeed').textContent = (totalFeed / 1000).toFixed(3) + ' kg';
+            document.getElementById('summaryTotalFish').textContent = totalFish;
+            document.getElementById('summaryTotalBiomass').textContent = totalBiomass.toFixed(2) + ' kg';
+            document.getElementById('summaryTotalFeed').textContent = (totalFeed / 1000).toFixed(3) + ' kg';
+        }
+
+        function saveFeedData() {
+            const inputs = document.querySelectorAll('.feed-table tbody tr');
+            inputs.forEach(row => {
+                const idx = parseInt(row.dataset.idx);
+                const species = row.querySelector('[data-field="species"]').value;
+                const count = parseInt(row.querySelector('[data-field="count"]').value) || 0;
+                const weight = parseInt(row.querySelector('[data-field="weight"]').value) || 0;
+                const feedRate = parseFloat(row.querySelector('[data-field="feedRate"]').value) || 0;
+                feedData[idx] = { id: feedData[idx].id, species, count, weight, feedRate };
+            });
+            showToast(tr(STR.feedSaved), true);
+            try {
+                localStorage.setItem('ras_feed_data', JSON.stringify(feedData));
+            } catch (e) {}
+        }
+
+        function addTank() {
+            const newId = feedData.length > 0 ? Math.max(...feedData.map(t => t.id)) + 1 : 1;
+            const defaultSpecies = 'Rainbow Trout';
+            const defaults = getSpeciesDefaults(defaultSpecies);
+            feedData.push({
+                id: newId,
+                species: defaultSpecies,
+                count: 100,
+                weight: defaults.defaultWeight || 200,
+                feedRate: defaults.defaultFeedRate || 1.5
+            });
+            renderFeedCalculator();
+        }
+
+        function removeTank(idx) {
+            if (feedData.length <= 1) {
+                showToast('Cannot remove last tank!', false);
+                return;
+            }
+            feedData.splice(idx, 1);
+            renderFeedCalculator();
+        }
+
+        function resetAllTanks() {
+            if (confirm('Reset all tanks to default values?')) {
+                feedData = [];
+                initFeedData();
+                renderFeedCalculator();
+                showToast('Tanks reset to default!', true);
+            }
+        }
+
+        function renderDiseases() {
+            const el = document.getElementById("content");
+            let html = `
+            <div class="zone">
+              <div class="zone-head">
+                <h3>${tr(STR.diseases)}</h3>
+                <span class="count">${DISEASES.length} diseases</span>
+              </div>
+              <div class="disease-grid">`;
+
+            DISEASES.forEach(d => {
+                const severityClass = d.severity === 'high' ? 'severity-high' : d.severity === 'medium' ? 'severity-medium' : 'severity-low';
+                const typeBadge = `<span class="badge ${d.type}">${d.type}</span>`;
+                html += `
+              <div class="disease-card">
+                <h4>${tr(d.name)} ${typeBadge}</h4>
+                <span class="severity ${severityClass}">${d.severity.toUpperCase()}</span>
+                <div class="symptom"><strong>${tr(STR.symptoms)}:</strong><br>${tr(d.symptoms).replace(/\n/g, '<br>')}</div>
+                <div class="treatment"><strong>${tr(STR.treatment)}:</strong><br>${tr(d.treatment).replace(/\n/g, '<br>')}</div>
+                <div class="prevention"><strong>${tr(STR.prevention)}:</strong><br>${tr(d.prevention).replace(/\n/g, '<br>')}</div>
+              </div>`;
+            });
+
+            html += `</div></div>`;
+            el.innerHTML = html;
+        }
+
+        function renderContent() {
+            if (currentTab === "diseases") {
+                renderDiseases();
+                return;
+            }
+
+            if (currentTab === "feed") {
+                initFeedData();
+                renderFeedCalculator();
+                return;
+            }
+
+            if (currentTab === "periodic") {
+                const el = document.getElementById("content");
+                let html = `<div class="zone"><div class="zone-head"><h3>${tr(STR.periodicUpcoming)}</h3><span class="count">${countFor("periodic").done}/${countFor("periodic").total} ${tr(STR.current)}</span></div><div class="items">`;
+                PERIODIC.forEach(p => {
+                    const st = periodicStatus(p);
+                    const rec = cache.periodic[p.id];
+                    const lastDone = rec && rec.lastDone ? rec.lastDone : "—";
+                    const cls = st.state === "ok" ? "status-ok" : st.state === "due" ? "status-due" : st.state === "track" ? "status-track" : "status-overdue";
+                    const metaText = p.runtimeBased ?
+                        `${tr(STR.runtimeMeta)} ${lastDone}` :
+                        `${tr(STR.everyPrefix)} ${p.intervalDays}${tr(STR.daysUnit)} · ${tr(STR.lastPrefix)} ${lastDone}`;
+                    html += `
+                <div class="p-item">
+                  <div class="p-main"><div class="p-title">${tr(p.title)}</div><div class="p-meta">${metaText}</div></div>
+                  <span class="p-status ${cls}">${st.label}</span>
+                  <button class="p-btn" data-mark="${p.id}">${tr(STR.markDone)}</button>
+                </div>`;
+                });
+                html += `</div></div>`;
+                el.innerHTML = html;
+                el.querySelectorAll("[data-mark]").forEach(btn => {
+                    btn.addEventListener("click", async () => {
+                        const id = btn.dataset.mark;
+                        cache.periodic[id] = { lastDone: dayKey() };
+                        await storeSet("checklist:periodic", cache.periodic);
+                        renderContent();
+                        renderGauges();
+                    });
+                });
+                return;
+            }
+
+            const zones = TASKS[currentTab];
+            const el = document.getElementById("content");
+            let html = "";
+            zones.forEach(z => {
+                let done = 0;
+                z.items.forEach((_, i) => { if (cache[currentTab][slug(z.zone.en, i)]) done++; });
+                html += `<div class="zone"><div class="zone-head"><h3>${tr(z.zone)}</h3><span class="count">${done}/${z.items.length}</span></div><div class="items">`;
+                z.items.forEach((entry, i) => {
+                    const id = slug(z.zone.en, i);
+                    const isDone = !!cache[currentTab][id];
+                    const meta = cache[currentTab][id] || {};
+                    const worker = meta.worker || '';
+                    const completedDate = meta.completedDate || '';
+                    const isObj = typeof entry === "object" && entry.text;
+                    const text = isObj ? tr(entry.text) : tr(entry);
+                    const badge = isObj ? `<span class="time-badge">${tr(entry.t)}</span>` : "";
+
+                    html += `
+                  <div class="item ${isDone?"done":""}" data-id="${id}">
+                    <div class="checkbox"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 5" stroke="#0e1418" stroke-width="2" stroke-linecap="round"/></svg></div>
+                    <div class="item-text">${text}</div>
+                    ${badge}
+                    <div class="item-meta">
+                      ${worker ? `<span class="worker-tag">👤 ${worker}</span>` : ''}
+                      ${completedDate ? `<span class="date-tag">📅 ${completedDate}</span>` : ''}
+                    </div>
+                    <div class="item-inputs">
+                      <input type="text" placeholder="${tr(STR.enterWorker)}" value="${worker}" class="worker-input" data-id="${id}">
+                      <button class="save-meta-btn" data-id="${id}">${tr(STR.saveWorker)}</button>
+                    </div>
+                  </div>`;
+                });
+                html += `</div></div>`;
+            });
+            el.innerHTML = html;
+
+            el.querySelectorAll('.checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const item = this.closest('.item');
+                    const id = item.dataset.id;
+                    const nowDone = !cache[currentTab][id];
+                    if (nowDone) {
+                        cache[currentTab][id] = cache[currentTab][id] || {};
+                        cache[currentTab][id].completedDate = dayKey();
+                    } else {
+                        delete cache[currentTab][id];
+                    }
+                    item.classList.toggle('done', nowDone);
+                    await storeSet(periodKeyFor(currentTab), cache[currentTab]);
+                    renderGauges();
+                    updateZoneCounts();
+                });
+            });
+
+            el.querySelectorAll('.save-meta-btn').forEach(btn => {
+                btn.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    const id = this.dataset.id;
+                    const item = this.closest('.item');
+                    const workerInput = item.querySelector('.worker-input');
+                    const worker = workerInput.value.trim();
+
+                    if (!cache[currentTab][id]) {
+                        cache[currentTab][id] = {};
+                    }
+                    cache[currentTab][id].worker = worker;
+                    if (!cache[currentTab][id].completedDate && item.classList.contains('done')) {
+                        cache[currentTab][id].completedDate = dayKey();
+                    }
+                    await storeSet(periodKeyFor(currentTab), cache[currentTab]);
+
+                    const metaDiv = item.querySelector('.item-meta');
+                    let workerTag = worker ? `<span class="worker-tag">👤 ${worker}</span>` : '';
+                    let dateTag = cache[currentTab][id].completedDate ?
+                        `<span class="date-tag">📅 ${cache[currentTab][id].completedDate}</span>` : '';
+                    metaDiv.innerHTML = workerTag + dateTag;
+
+                    showToast(`Worker "${worker}" saved for task`, true);
+                    renderGauges();
+                });
+            });
+
+            el.querySelectorAll('.worker-input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const btn = this.closest('.item').querySelector('.save-meta-btn');
+                        if (btn) btn.click();
+                    }
+                });
+            });
+        }
+
+        function updateZoneCounts() {
+            document.querySelectorAll('.zone').forEach((zoneEl, zi) => {
+                const z = TASKS[currentTab][zi];
+                let d = 0;
+                z.items.forEach((_, i) => { if (cache[currentTab][slug(z.zone.en, i)]) d++; });
+                zoneEl.querySelector('.count').textContent = `${d}/${z.items.length}`;
+            });
+        }
+
+        function applyLangChrome() {
+            document.body.classList.toggle("lang-ar", LANG === "ar");
+            document.body.setAttribute("dir", LANG === "ar" ? "rtl" : "ltr");
+            document.getElementById("brandSub").textContent = tr(STR.taskLog);
+            document.querySelector('[data-tab="daily"]').textContent = tr(STR.tabDaily);
+            document.querySelector('[data-tab="weekly"]').textContent = tr(STR.tabWeekly);
+            document.querySelector('[data-tab="monthly"]').textContent = tr(STR.tabMonthly);
+            document.querySelector('[data-tab="periodic"]').textContent = tr(STR.tabPeriodic);
+            document.querySelector('[data-tab="diseases"]').textContent = tr(STR.tabDiseases);
+            document.querySelector('[data-tab="feed"]').textContent = tr(STR.tabFeed);
+            document.getElementById("footnote").textContent = tr(STR.footnote);
+            document.getElementById("printBtnLabel").textContent = tr(STR.print);
+            document.getElementById("emailBtnLabel").textContent = tr(STR.emailReport);
+            document.getElementById("installBtn").textContent = tr(STR.installApp);
+            document.querySelector('#installPrompt .install-text').innerHTML = tr(STR.installPrompt);
+            document.querySelectorAll(".langbtn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+        }
+
+        function tickClock() {
+            const now = new Date();
+            document.getElementById("clockTime").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById("clockDate").textContent = now.toLocaleDateString(LOCALE[LANG], { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+        }
+
+        function tabLabel(tab) {
+            if (tab === "daily") return tr(STR.tabDaily);
+            if (tab === "weekly") return tr(STR.tabWeekly);
+            if (tab === "monthly") return tr(STR.tabMonthly);
+            if (tab === "diseases") return tr(STR.tabDiseases);
+            if (tab === "feed") return tr(STR.tabFeed);
+            return tr(STR.tabPeriodic);
+        }
+
+        function updatePrintHeader() {
+            document.getElementById("printTitle").textContent = `RAS OPS — ${tr(STR.taskLog)} — ${tabLabel(currentTab)}`;
+            const now = new Date();
+            document.getElementById("printMeta").textContent = `${tr(STR.printedOn)}: ${now.toLocaleDateString(LOCALE[LANG], { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`;
+        }
+
+        document.getElementById("printBtn").addEventListener("click", () => { updatePrintHeader(); window.print(); });
+
+        document.getElementById("emailBtn").addEventListener("click", async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span style="color:#4fd1c5;">⏳ ${tr(STR.sendingEmail)}</span>`;
+            btn.disabled = true;
+            await sendEmailDirectly(currentTab);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+
+        /* ----- PWA Installation ----- */
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.add('show');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const result = await deferredPrompt.userChoice;
+                if (result.outcome === 'accepted') {
+                    showToast('App installed successfully!', true);
+                } else {
+                    showToast('App installation declined', false);
+                }
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.remove('show');
+            } else {
+                // Fallback for browsers that don't support beforeinstallprompt
+                showToast('Open this page in Chrome or Edge and use "Add to Home Screen"', false);
+            }
+        });
+
+        document.getElementById('closeInstall').addEventListener('click', () => {
+            document.getElementById('installPrompt').classList.remove('show');
+        });
+
+        // Check if already installed
+        window.addEventListener('appinstalled', () => {
+            document.getElementById('installPrompt').classList.remove('show');
+            showToast('✅ RAS OPS installed successfully!', true);
+        });
+
+        window.addEventListener('load', function() {
+            setTimeout(async () => {
+                try {
+                    await sendEmailDirectly(currentTab);
+                } catch (e) { console.log('Auto-email failed:', e); }
+            }, 2000);
+
+            // Show install prompt for iOS/safari if not in standalone mode
+            if (window.navigator.standalone === true) {
+                document.getElementById('installPrompt').classList.remove('show');
+            }
+
+            // Check if running as PWA
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                document.getElementById('installPrompt').classList.remove('show');
+            }
+        });
+
+        document.querySelectorAll(".tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentTab = btn.dataset.tab;
+                document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+                renderContent();
+            });
+        });
+
+        document.querySelectorAll(".langbtn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                LANG = btn.dataset.lang;
+                applyLangChrome();
+                tickClock();
+                renderContent();
+                renderGauges();
+            });
+        });
+
+        (async function init() {
+            applyLangChrome();
+            tickClock();
+            setInterval(tickClock, 1000);
+            cache.daily = await storeGet(periodKeyFor("daily"));
+            cache.weekly = await storeGet(periodKeyFor("weekly"));
+            cache.monthly = await storeGet(periodKeyFor("monthly"));
+            cache.periodic = await storeGet("checklist:periodic");
+            initFeedData();
+            renderGauges();
+            renderContent();
+        })();
+
+        window.addTank = addTank;
+        window.removeTank = removeTank;
+        window.resetAllTanks = resetAllTanks;
+        window.saveFeedData = saveFeedData;
+        window.updateFeedCalculation = updateFeedCalculation;
+    </script>
+</body>
+</html>
